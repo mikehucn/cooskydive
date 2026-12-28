@@ -375,6 +375,6 @@ CooCoder AI Coding Agent (CooCoder Desktop) — a desktop AI programming assista
 
 ### 联系作者 · Contact
 
-欢迎扫码添加微信，交流 cooskydive 与 CooCoder 的使用与合作。Welcome to scan with WeChat to connect about cooskydive and CooCoder.
+如有使用方面需要交流，欢迎扫码添加作者微信，交流 cooskydive 与 CooCoder 的使用与合作。For usage questions, feel free to scan the QR code and add the author on WeChat to connect about cooskydive and CooCoder.
 
 <img src="crates/cooskydive/readme/wechat-qr.jpg" width="300" alt="微信二维码 · WeChat QR code">
