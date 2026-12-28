@@ -1,0 +1,40 @@
+[package]
+name = "cooskydive"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Vision-driven desktop GUI agent loop (FAST closed loop + reflection), host-agnostic core derived from MiniSkydive (Apache-2.0)."
+license = "Apache-2.0"
+
+[dependencies]
+tokio = { version = "1", features = ["rt", "macros", "process", "time", "sync", "fs"] }
+reqwest = { version = "0.12", default-features = false, features = ["json", "rustls-tls"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+image = { version = "0.25", default-features = false, features = ["jpeg", "png"] }
+sha2 = "0.10"
+base64 = "0.22"
+toml = "0.8"
+tungstenite = "0.26"
+ort = { version = "=2.0.0-rc.13", default-features = false, features = ["load-dynamic"] }
+sentencepiece = "0.11"
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Graphics_Gdi",
+    "Win32_UI_HiDpi",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
+    "Win32_UI_WindowsAndMessaging",
+    "Win32_Media_Audio",
+    "Win32_Security",
+    "Win32_System_Threading",
+    "Win32_System_DataExchange",
+    "Win32_System_Memory",
+] }
+
+[lib]
+name = "cooskydive"
+path = "src/lib.rs"

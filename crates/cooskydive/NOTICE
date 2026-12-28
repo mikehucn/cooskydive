@@ -1,0 +1,16 @@
+cooskydive
+Copyright 2026 CooCoder contributors
+
+This product includes software developed by MiG-NJU (Chang Nie, Xiaoyu Liu,
+Yuhao Ji, Shaoqi Dong, Yuxuan Du, Chaoyou Fu),
+licensed under the Apache License, Version 2.0.
+Original work: MiniSkydive (https://github.com/MiG-NJU/MiniSkydive)
+Language port: cooskydive, modified by CooCoder contributors on 2026-12-24.
+
+This crate is derived from MiniSkydive, licensed under the Apache License,
+Version 2.0 (http://www.apache.org/licenses/LICENSE-2.0). Portions of the
+FAST closed-loop design, action-line grammar, instant-prep tables, memory
+sliding-window/compaction, reflection policies and platform prompt
+profiles were ported from that codebase. The full Apache-2.0 license text
+is available from the Apache Software Foundation; this NOTICE must
+accompany any redistribution of derived code.

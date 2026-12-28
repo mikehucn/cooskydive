@@ -1,0 +1,37 @@
+[package]
+name = "cooskydive-bin"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.88"
+description = "Standalone cooskydive application: own settings file + HUD window on top of the cooskydive core."
+license = "Apache-2.0"
+
+[[bin]]
+name = "cooskydive"
+path = "src/main.rs"
+
+[build-dependencies]
+winres = "0.1"
+
+[dependencies]
+cooskydive = { path = "../cooskydive" }
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time", "sync"] }
+serde_json = "1"
+cpal = "0.15"
+base64 = "0.22"
+image = { version = "0.25", default-features = false, features = ["png"] }
+
+[target.'cfg(windows)'.dependencies]
+wry = "0.55"
+tao = "0.35"
+http = "1"
+windows = { version = "0.61", features = [
+    "Win32_Foundation",
+    "Win32_Globalization",
+    "Win32_Graphics_Gdi",
+    "Win32_System_Console",
+    "Win32_System_LibraryLoader",
+    "Win32_UI_HiDpi",
+    "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_WindowsAndMessaging",
+] }

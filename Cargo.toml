@@ -1,0 +1,21 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/cooskydive",
+    "crates/cooskydive-mcp",
+    "crates/cooskydive-bin",
+]
+
+# Keep only line-level debug info in dev/test builds for much faster
+# cold compile/link; use CARGO_PROFILE_DEV_DEBUG=full for a full debugger
+# experience.
+[profile.dev]
+debug = "line-tables-only"
+
+# Screenshot scaling and JPEG decoding are far too slow at opt-level 0
+# in debug builds; optimize only the implicated packages.
+[profile.dev.package.cooskydive]
+opt-level = 3
+
+[profile.dev.package.image]
+opt-level = 3
