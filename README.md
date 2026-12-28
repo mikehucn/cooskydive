@@ -372,3 +372,9 @@ CooCoder AI Coding Agent (CooCoder Desktop) — a desktop AI programming assista
 ![CooCoder 17](crates/cooskydive/readme/17.png)
 ![CooCoder 18](crates/cooskydive/readme/18.png)
 ![CooCoder 19](crates/cooskydive/readme/19.png)
+
+### 联系作者 · Contact
+
+欢迎扫码添加微信，交流 cooskydive 与 CooCoder 的使用与合作。Welcome to scan with WeChat to connect about cooskydive and CooCoder.
+
+<img src="crates/cooskydive/readme/wechat-qr.jpg" width="300" alt="微信二维码 · WeChat QR code">
