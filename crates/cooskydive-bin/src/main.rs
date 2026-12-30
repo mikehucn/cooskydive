@@ -1107,7 +1107,18 @@ fn attach_console_for_cli() {
     }
 }
 
+/// 退出时关掉常驻转写服务：子进程句柄在进程退出时不会自动被杀，
+/// 历史上每次启动超时漏一个孤儿，累积到数十个占着固定端口。
+struct AsrShutdownGuard;
+
+impl Drop for AsrShutdownGuard {
+    fn drop(&mut self) {
+        cooskydive::asr::shutdown();
+    }
+}
+
 fn main() {
+    let _asr_guard = AsrShutdownGuard;
     attach_console_for_cli();
     let args: Vec<String> = std::env::args().collect();
     let mut config_path = default_config_path();

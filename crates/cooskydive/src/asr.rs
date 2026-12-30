@@ -10,7 +10,8 @@ use std::time::Duration;
 use tungstenite::{connect, Message};
 
 struct Resident {
-    child: Child,
+    /// `None` 表示收养的已有服务（上一个应用进程留下的，本进程不持有句柄）。
+    child: Option<Child>,
     port: u16,
     key: String,
 }
@@ -45,10 +46,16 @@ fn ensure_server(offline_exe: &str, model_dir: &str) -> Result<u16, String> {
     let key = format!("{offline_exe}|{model_dir}");
     let mut guard = RESIDENT.lock().map_err(|_| "asr lock poisoned".to_string())?;
     if let Some(live) = guard.as_mut() {
-        if live.key == key && live.child.try_wait().ok().flatten().is_none() {
+        let alive = match live.child.as_mut() {
+            Some(child) => child.try_wait().ok().flatten().is_none(),
+            None => true,
+        };
+        if live.key == key && alive {
             return Ok(live.port);
         }
-        let _ = live.child.kill();
+        if let Some(child) = live.child.as_mut() {
+            let _ = child.kill();
+        }
         *guard = None;
     }
     let exe = server_exe(Path::new(offline_exe));
@@ -74,23 +81,57 @@ fn ensure_server(offline_exe: &str, model_dir: &str) -> Result<u16, String> {
     if let Some(dir) = exe.parent() {
         cmd.current_dir(dir);
     }
-    let child = cmd
+    let mut child = cmd
         .spawn()
         .map_err(|e| format!("spawn resident asr failed: {e}"))?;
     // Model load can take several seconds; wait until the port accepts.
+    // 子进程先退出多半是端口被旧实例占用：端口仍在接受连接说明有同协议的
+    // 服务在跑（上个应用进程的残留），收养它而不是每次调用都新漏一个。
     let mut ready = false;
     for _ in 0..80 {
         if TcpStream::connect(("127.0.0.1", port)).is_ok() {
             ready = true;
             break;
         }
+        if child.try_wait().ok().flatten().is_some() {
+            break;
+        }
         std::thread::sleep(Duration::from_millis(250));
     }
     if !ready {
+        // 启动窗口内没就绪：杀掉子进程再报错。旧实现直接返回，子进程
+        // 成了无人持柄的孤儿（固定端口下次再撞车，逐次累积到数十个）。
+        let _ = child.kill();
+        let _ = child.wait();
         return Err("resident asr server did not start".to_string());
     }
-    *guard = Some(Resident { child, port, key });
+    if child.try_wait().ok().flatten().is_some() {
+        // 端口通但子进程已退出：收养端口上的既有服务。
+        *guard = Some(Resident {
+            child: None,
+            port,
+            key,
+        });
+        return Ok(port);
+    }
+    *guard = Some(Resident {
+        child: Some(child),
+        port,
+        key,
+    });
     Ok(port)
+}
+
+/// 应用退出时关闭常驻服务（无收养句柄时无事可做）。
+pub fn shutdown() {
+    if let Ok(mut guard) = RESIDENT.lock() {
+        if let Some(mut live) = guard.take() {
+            if let Some(child) = live.child.as_mut() {
+                let _ = child.kill();
+                let _ = child.wait();
+            }
+        }
+    }
 }
 
 pub fn preload(offline_exe: &str, model_dir: &str) -> Result<(), String> {
